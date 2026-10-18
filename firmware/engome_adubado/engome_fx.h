@@ -5,6 +5,7 @@
 #pragma once
 #include <stdint.h>
 #include <math.h>
+#include "daisy_pitchshifter.h"
 
 namespace engome {
 
@@ -107,8 +108,12 @@ class EngomeFx {
  public:
   FxControls ctl;
 
-  EngomeFx(float sampleRate, FreqShifter::Mode mode)
-      : shifter_(sampleRate), mode_(mode) {
+  // Motor de efeito: FreqShift (SSB/ring, em Hz) ou Pitch (DaisySP, em semitons).
+  enum Engine : uint8_t { FreqShift = 0, Pitch = 1 };
+
+  EngomeFx(float sampleRate, FreqShifter::Mode mode, Engine engine = FreqShift)
+      : shifter_(sampleRate), mode_(mode), engine_(engine) {
+    pitch_.init(sampleRate);
     smooth_ = 1.0f - expf(-1.0f / (0.010f * sampleRate));  // suavizacao de ~10 ms
     xfStep_ = 1.0f / (0.010f * sampleRate);                // crossfade bypass/efeito de 10 ms
   }
@@ -118,6 +123,10 @@ class EngomeFx {
     fminLow_ = fminLowHz; fmaxTop_ = fmaxTopHz; inGainMax_ = inGainMax;
   }
   void setMode(FreqShifter::Mode m) { mode_ = m; }
+  void setEngine(Engine e) { engine_ = e; }
+  // Faixa do pedal em semitons para o motor Pitch (minK/maxK nao se aplicam a ele).
+  void setPitchRange(float minSemi, float maxSemi) { semiMin_ = minSemi; semiMax_ = maxSemi; }
+  void setPitchDelaySize(uint32_t samples) { pitch_.setDelaySize(samples); }
   float lastHz() const { return hz_; }
 
   void process(const float *in, float *out, int n) {
@@ -141,7 +150,13 @@ class EngomeFx {
       hz_ = fmin + (fmax - fmin) * pedal_;
 
       const float x  = in[i] * (inGainMax_ * inK_);
-      const float sh = shifter_.process(x, hz_, mode_);  // roda sempre, para nao estalar ao religar
+      float sh;
+      if (engine_ == Pitch) {
+        pitch_.setTransposition(semiMin_ + (semiMax_ - semiMin_) * pedal_);
+        sh = pitch_.process(x);
+      } else {
+        sh = shifter_.process(x, hz_, mode_);  // roda sempre, para nao estalar ao religar
+      }
       const float fx = wet_ * sh + (1.0f - wet_) * x;
       float y = outK_ * (fxG_ * fx + (1.0f - fxG_) * x);
 
@@ -153,7 +168,10 @@ class EngomeFx {
 
  private:
   FreqShifter shifter_;
+  PitchShifter pitch_;
   FreqShifter::Mode mode_;
+  Engine engine_;
+  float semiMin_ = -12.0f, semiMax_ = 12.0f;
   float fminLow_ = -100.0f, fmaxTop_ = 800.0f, inGainMax_ = 3.0f;
   float smooth_, xfStep_;
   float pedal_ = 0, minK_ = 0, maxK_ = 0.5f, wet_ = 1, inK_ = 1, outK_ = 0.2f;

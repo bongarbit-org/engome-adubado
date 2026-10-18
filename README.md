@@ -99,3 +99,13 @@ Cuidados (do datasheet do PCM1808, [pcm1808.pdf](docs/datasheets/pcm1808.pdf)):
   O GPIO 5 (DOUT) e o GPIO 4 (pedal) foram escolhidos por mim. Confira se estão
   livres na sua placa.
 - Este mapa ainda não foi testado em hardware.
+
+## Branch experimental: pitch shifter do DaisySP
+
+Neste branch (`experimental/daisysp-pitchshifter`) o efeito pode ser, em vez do
+frequency shifter, um pitch shifter no domínio do tempo (dois taps de delay com
+crossfade), portado do [DaisySP](https://github.com/electro-smith/DaisySP) (MIT) em
+[firmware/engome_adubado/daisy_pitchshifter.h](firmware/engome_adubado/daisy_pitchshifter.h).
+Mantém as relações harmônicas; o pedal varre −12 a +12 semitons. Escolha o motor em
+`FX_ENGINE` no `.ino`. Latência ≈ tamanho do delay (`PITCH_DELAY`, 2400 amostras ≈ 50 ms).
+O `main` continua só com o frequency shifter.

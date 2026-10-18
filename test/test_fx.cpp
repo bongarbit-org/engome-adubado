@@ -10,7 +10,7 @@
 //   1) Verificacoes numericas: quadratura do Hilbert, float x double, e o espectro de um
 //      seno de 1 kHz em cada modo (Up / Down / Ring).
 //   2) Escreve WAVs para voce ouvir: out_in.wav (entrada), out_up.wav, out_down.wav,
-//      out_ring.wav. O pedal varre fmin -> fmax -> fmin (triangulo suave) em 8 s.
+//      out_ring.wav, out_pitch.wav (pitch shifter DaisySP, -12..+12 semitons). O pedal varre fmin -> fmax -> fmin (triangulo suave) em 8 s.
 //
 // Opcoes: --fmin Hz (negativo ou 0, padrao -100), --fmax Hz (padrao 800),
 //         --toggle (bypass entre 40% e 60% do arquivo, para ouvir o crossfade de 10 ms).
@@ -223,6 +223,32 @@ static void testShifter() {
   printf("  (Up com shift>0 sobe, Down com shift>0 desce; invertem com shift<0)\n");
 }
 
+static void testPitch() {
+  printf("\n[2b] Pitch shifter (DaisySP): seno de 1102,5 Hz, delay 2400 amostras; esperado = 1102,5*2^(st/12)\n");
+  printf("   semitons   esperado    medido(pico)   nivel(dB)   nivel@esperado(dB)\n");
+  const double st[] = {-12, -7, 0, 7, 12};
+  for (double s : st) {
+    PitchShifter ps;
+    ps.init(SR);
+    ps.setDelaySize(2400);
+    ps.setTransposition((float)s);
+    // 1102,5 Hz = 30 * 44100/1200: os dois taps (separados por 1200 amostras) ficam em fase.
+    // Em outras frequencias os taps interferem e o nivel oscila com a frequencia (limite
+    // conhecido deste algoritmo; com tom de 1000 Hz a linha central some a -60 dB).
+    std::vector<float> in = sine(1102.5, 0.5, 3.0), out(in.size());
+    for (size_t n = 0; n < in.size(); n++) out[n] = ps.process(in[n]);
+    Spectrum sp = analyze(out);
+    size_t pk = 1;
+    for (size_t k = 1; k < sp.amp.size(); k++) if (sp.amp[k] > sp.amp[pk]) pk = k;
+    double want = 1102.5 * pow(2.0, s / 12.0), got = pk * sp.binHz;
+    double atWant = sp.levelDb(want, 0.5);
+    printf("  %+6.0f     %8.1f    %8.1f      %7.1f      %7.1f\n", s, want, got, 20.0 * log10(sp.amp[pk] / 0.5), atWant);
+    // o crossfade dos dois taps modula a amplitude e cria bandas laterais a cada f_mod; o pico
+    // pode cair numa delas, entao conferimos que ha energia forte na frequencia esperada
+    check(atWant > -3.0 && fabs(got - want) < 0.02 * want, "pitch shifter sem energia forte na frequencia esperada");
+  }
+}
+
 static std::vector<float> synthInput() {
   std::vector<float> x((size_t)(8 * SR));
   for (size_t n = 0; n < x.size(); n++) {
@@ -235,9 +261,11 @@ static std::vector<float> synthInput() {
 }
 
 static std::vector<float> render(const std::vector<float> &in, FreqShifter::Mode mode,
-                                 float fmin, float fmax, bool toggle) {
-  EngomeFx fx(SR, mode);
+                                 float fmin, float fmax, bool toggle,
+                                 EngomeFx::Engine engine = EngomeFx::FreqShift) {
+  EngomeFx fx(SR, mode, engine);
   fx.setRange(fmin, fmax, 3.0f);
+  fx.setPitchRange(-12.0f, 12.0f);  // motor Pitch: pedal varre -12..+12 semitons
   fx.ctl.minK = 0.0f;   // fmin = fminLow
   fx.ctl.maxK = 1.0f;   // fmax = fmaxTop
   fx.ctl.wet = 1.0f;
@@ -266,6 +294,7 @@ int main(int argc, char **argv) {
 
   testHilbert();
   testShifter();
+  testPitch();
 
   printf("\n[3] Renderizando WAVs (fmin %.0f Hz, fmax %.0f Hz%s)\n", fmin, fmax, toggle ? ", com bypass 40%-60%" : "");
   std::vector<float> in;
@@ -280,6 +309,7 @@ int main(int argc, char **argv) {
   writeWav("out_up.wav", render(in, FreqShifter::Up, fmin, fmax, toggle));
   writeWav("out_down.wav", render(in, FreqShifter::Down, fmin, fmax, toggle));
   writeWav("out_ring.wav", render(in, FreqShifter::Ring, fmin, fmax, toggle));
+  writeWav("out_pitch.wav", render(in, FreqShifter::Ring, fmin, fmax, toggle, EngomeFx::Pitch));
 
   printf("\n%s\n", g_ok ? "TODAS AS VERIFICACOES PASSARAM" : "HOUVE FALHAS (veja acima)");
   return g_ok ? 0 : 1;

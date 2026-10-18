@@ -7,7 +7,7 @@
 //   ./live_rtaudio --in 3 --out 5 --buffer 64 --mode up
 //
 // Opcoes: --in ID, --out ID (ids do --list), --buffer N (quadros, padrao 128),
-//         --mode up|down|ring (padrao ring), --fmin Hz (<=0, padrao -100), --fmax Hz (padrao 800)
+//         --mode up|down|ring|pitch (padrao ring; pitch = DaisySP, pedal varre -12..+12 semitons), --fmin Hz (<=0, padrao -100), --fmax Hz (padrao 800)
 //
 // Teclas (os pares sao - / +, em passos de 0,05 ou 5%):
 //   1 2  pedal         3 4  fmin (pot)     5 6  fmax (pot)
@@ -93,6 +93,7 @@ int main(int argc, char **argv) {
   unsigned buffer = 128;
   float fmin = -100, fmax = 800;
   FreqShifter::Mode mode = FreqShifter::Ring;
+  EngomeFx::Engine engine = EngomeFx::FreqShift;
   for (int i = 1; i < argc; i++) {
     std::string a = argv[i];
     bool more = i + 1 < argc;
@@ -104,6 +105,7 @@ int main(int argc, char **argv) {
     else if (a == "--fmax" && more) fmax = (float)atof(argv[++i]);
     else if (a == "--mode" && more) {
       std::string m = argv[++i];
+      if (m == "pitch") engine = EngomeFx::Pitch;
       mode = m == "up" ? FreqShifter::Up : m == "down" ? FreqShifter::Down : FreqShifter::Ring;
     } else { fprintf(stderr, "opcao desconhecida: %s (veja o topo do arquivo)\n", a.c_str()); return 2; }
   }
@@ -119,8 +121,9 @@ int main(int argc, char **argv) {
   op.nChannels = 2; op.firstChannel = 0;
   if (ip.deviceId == 0 || op.deviceId == 0) { fprintf(stderr, "sem dispositivo de audio padrao; use --list\n"); return 1; }
 
-  EngomeFx fx(44100.0f, mode);
+  EngomeFx fx(44100.0f, mode, engine);
   fx.setRange(fmin, fmax, 3.0f);
+  fx.setPitchRange(-12.0f, 12.0f);
   fx.ctl.minK = 0.0f; fx.ctl.maxK = 1.0f;     // pots de faixa no maximo: fmin..fmax = --fmin..--fmax
   g_fx = &fx;
 

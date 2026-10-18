@@ -39,12 +39,16 @@ using namespace engome;
 
 // ---- Ajustes do efeito ----
 #define FX_MODE        FreqShifter::Ring  // Ring (como o patch), Up ou Down (banda lateral unica)
+#define FX_ENGINE      EngomeFx::Pitch    // Pitch (DaisySP, em semitons) ou FreqShift (SSB/ring, em Hz)
+#define PITCH_MIN_ST   -12.0f             // Pitch: transposicao com o pedal no minimo
+#define PITCH_MAX_ST   12.0f              // Pitch: transposicao com o pedal no maximo
+#define PITCH_DELAY    2400               // Pitch: tamanho do delay em amostras (~50 ms; menor = menos latencia)
 #define FMIN_LOW_HZ    -100.0f            // fmin com o pot no minimo
 #define FMAX_TOP_HZ    800.0f             // fmax com o pot no maximo
 #define INPUT_GAIN_MAX 3.0f               // ganho de entrada com o pot no maximo (o *~ 3 do patch)
 
 static i2s_chan_handle_t tx_chan, rx_chan;
-static EngomeFx fx(SAMPLE_RATE, FX_MODE);
+static EngomeFx fx(SAMPLE_RATE, FX_MODE, FX_ENGINE);
 
 static void audioTask(void *) {
   static int32_t rxBuf[BLOCK * 2];  // estereo intercalado: L,R,L,R...
@@ -86,6 +90,8 @@ void setup() {
   pinMode(PIN_FXSW, INPUT_PULLUP);
   fx.ctl.fxOn = (digitalRead(PIN_FXSW) == FX_ON_LEVEL);  // ja comeca na posicao da chave
   fx.setRange(FMIN_LOW_HZ, FMAX_TOP_HZ, INPUT_GAIN_MAX);
+  fx.setPitchRange(PITCH_MIN_ST, PITCH_MAX_ST);
+  fx.setPitchDelaySize(PITCH_DELAY);
 
   // TX e RX na mesma porta: compartilham BCK e WS
   i2s_chan_config_t chan_cfg = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
