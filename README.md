@@ -70,6 +70,12 @@ O MCLK (GPIO 18) vai **só para o PCM1808**.
 
 Meio do curso = 0 Hz de deslocamento. Extremos = ±300 Hz (`SHIFT_MAX_HZ`).
 
+O circuito interno do pedal (pot do pé B12k77, pot de ajuste B50K, resistor de
+560 Ω e chave que inverte T/R) está em
+[docs/pedal_expressao/](docs/pedal_expressao/README.md). Na cabaça, o P10
+estéreo do pedal é ligado assim: T = +5 V, R = entrada analógica do Arduino Pro Micro (5 V), S = GND. Para
+ligar o pedal direto no ESP32-S3, alimente o T com **3V3, não 5 V**.
+
 ## Alimentação
 
 | Rail | Origem | Alimenta |
