@@ -10,6 +10,10 @@ grave ou para o agudo conforme a inclinação de um pedal de expressão.
 - Firmware: [firmware/engome_adubado/engome_adubado.ino](firmware/engome_adubado/engome_adubado.ino)
   (I²S full duplex, blocos de 32 amostras, 48 kHz, mono)
 
+O firmware do ESP32-S3 ainda não foi testado em hardware (ver *Observações*). A versão
+tocada em 2025 roda o efeito na Bela, com um Arduino Pro Micro na cabaça: ver
+[Versão com a Bela](#versão-com-a-bela-controlador-da-cabaça).
+
 ## Diagrama de blocos
 
 ```
@@ -98,6 +102,36 @@ Cuidados (do datasheet do PCM1808, [pcm1808.pdf](docs/datasheets/pcm1808.pdf)):
 
 - GPIO 19 e 20: USB nativo (D− e D+).
 - GPIOs de boot (0, 3, 45, 46) e os da flash/PSRAM, conforme a sua placa.
+
+## Versão com a Bela: controlador da cabaça
+
+O efeito roda na Bela, no patch [puredata/engome_adubado/_main.pd](puredata/engome_adubado/_main.pd).
+Na cabaça, um Arduino Pro Micro lê três potenciômetros, o pedal de expressão e um botão
+com LED, e manda Control Change pela USB, que também alimenta a placa.
+
+- Firmware: [firmware/engome_adubado_pro_micro/engome_adubado_pro_micro.ino](firmware/engome_adubado_pro_micro/engome_adubado_pro_micro.ino)
+- Bibliotecas: MIDIUSB e Bounce2 (Gerenciador de Bibliotecas da Arduino IDE)
+- Placa: Arduino Leonardo ou SparkFun Pro Micro 5 V/16 MHz
+
+| Pino | Controle | MIDI (canal 1) | No patch |
+|---|---|---|---|
+| A3 | Potenciômetro dry/wet (o de cima) | CC 13 | mistura entre som seco e efeito |
+| A2 | Potenciômetro graves (embaixo, à esquerda) | CC 11 | fmin, de −100 a 0 Hz |
+| A1 | Potenciômetro agudos (embaixo, à direita) | CC 12 | fmax, de 0 a 800 Hz |
+| A0 | Pedal de expressão no P10 estéreo: anel = cursor, ponta = +5 V, corpo = GND | CC 10 | deslocamento de frequência |
+| D15 | Botão para GND, com pull-up interno | CC 14 | 127 liga o efeito, 0 passa o som direto |
+| D14 | LED, com resistor de 220 Ω para GND | — | acende com o efeito ligado |
+
+Potenciômetros de 5 kΩ lineares, com o cursor no pino analógico, um lado no 5 V e o
+outro no GND. O pedal está em [docs/pedal_expressao/](docs/pedal_expressao/README.md).
+Cada controle passa por um filtro EMA e uma histerese, e só manda mensagem quando o
+valor muda. Ao ligar, o firmware espera 1,5 s e manda o estado de todos os controles.
+
+```
+arduino-cli compile --fqbn arduino:avr:leonardo firmware/engome_adubado_pro_micro
+```
+
+Compila sem avisos (20/12/2026), mas ainda não foi testado na placa.
 
 ## Observações
 
