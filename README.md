@@ -46,7 +46,7 @@ para cima e para baixo ao mesmo tempo, e não só para um lado. É esse o som do
 | Placa Bela | entrada e saída de áudio |
 | Placa de ilha, 2 conectores P10 e 1 XLR | a placa só segura as peças, sobre a Bela |
 | 3 potenciômetros na placa | nas entradas analógicas 0, 1 e 2 da Bela; ainda sem função no patch |
-| 2 plugues P2 (3,5 mm) | soldados por fios aos conectores |
+| 2 plugues P2 (3,5 mm) | soldados por fios aos conectores; o da entrada é estéreo |
 | 2 rabichos de áudio da Bela | P2 fêmea para KK |
 | 2 ripas de madeira resistente e cantoneiras | prendem a placa no bojo |
 | Cabaça pequena com tampo de compensado | 19 × 13 × 8 cm |
@@ -76,14 +76,14 @@ duas ripas de madeira reaproveitada mais resistente. Use a segunda.
 A placa de ilha é só a estrutura mecânica que segura os conectores e os potenciômetros: o som não passa por trilhas dela. Os conectores são soldados por fios a
 plugues P2 (3,5 mm), que se encaixam nos rabichos da Bela, cabos com P2 fêmea de um lado e conector KK do outro.
 
-- **Entrada:** o P10 e o XLR entram em **canais separados** da Bela. O XLR está ligado como som desbalanceado. A cápsula entra pelo P10,
+- **Entrada:** o P10 (canal 2) e o XLR (canal 1) entram em **canais separados** da Bela, por um só plugue P2 estéreo. O XLR está ligado como som desbalanceado. A cápsula entra pelo P10,
   com um cabo P10.
 - **Saída:** um canal de saída da Bela vai para o P10 de saída.
 - **Ganhos:** três potenciômetros estão ligados às entradas analógicas 0, 1 e 2 da Bela, para controlar os ganhos de entrada e de saída. O patch
   ainda não lê esses pinos.
 
-No patch, os dois canais de entrada são somados e passam pelo mesmo efeito. Os ganhos são valores fixos: o segundo canal (`adc~ 2`) é
-multiplicado por 3, o primeiro entra sem ganho, e a saída é multiplicada por 0,2.
+No patch, os dois canais de entrada são somados e passam pelo mesmo efeito. Os ganhos são valores fixos: o P10 é multiplicado por
+3, o XLR entra sem ganho, e a saída é multiplicada por 0,2.
 
 O P10 de entrada e o de saída são iguais. **Etiquete os dois**: já aconteceu de serem ligados trocados.
 
