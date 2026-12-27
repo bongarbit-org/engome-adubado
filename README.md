@@ -44,7 +44,9 @@ para cima e para baixo ao mesmo tempo, e não só para um lado. É esse o som do
 | Cápsula de microfone para SM58, genérica | a 1 cm da pele, fora do centro |
 | Haste de madeira, 2 cantoneiras, lacre e EVA de 1 cm | prendem a cápsula sem furar o corpo |
 | Placa Bela | entrada e saída de áudio |
-| Placa de ilha com conector P10 | sobre a Bela, embaixo do bojo |
+| Placa de ilha, 2 conectores P10 e 1 XLR | a placa só segura os conectores, sobre a Bela |
+| 2 plugues P2 (3,5 mm) | soldados por fios aos conectores |
+| 2 rabichos de áudio da Bela | P2 fêmea para KK |
 | 2 ripas de madeira resistente e cantoneiras | prendem a placa no bojo |
 | Cabaça pequena com tampo de compensado | 19 × 13 × 8 cm |
 | Arduino Pro Micro (ATmega32U4, 5 V, 16 MHz) | dentro da cabaça |
@@ -69,6 +71,9 @@ duas ripas de madeira reaproveitada mais resistente. Use a segunda.
 ### Ligações da placa
 
 ![Ligações de áudio da placa](docs/desenhos/placa-de-audio.png)
+
+A placa de ilha é só a estrutura mecânica que segura os conectores: o som não passa por trilhas dela. Os conectores são soldados por fios a
+plugues P2 (3,5 mm), que se encaixam nos rabichos da Bela, cabos com P2 fêmea de um lado e conector KK do outro.
 
 - **Entrada:** o P10 e o XLR estão em paralelo, no mesmo canal de entrada da Bela. O XLR está ligado como som desbalanceado. A cápsula
   entra pelo P10, com um cabo P10.
