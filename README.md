@@ -66,8 +66,16 @@ duas ripas de madeira reaproveitada mais resistente. Use a segunda.
 ![As duas estruturas](docs/fotos/estruturas-da-placa.jpg)
 *(a) a primeira estrutura; (b) a de Thúlio Xambá*
 
-Os potenciômetros que aparecem na placa foram postos para controlar o ganho pela Bela, o que nunca foi implementado. O layout dessa placa
-ainda não está documentado.
+### Ligações da placa
+
+![Ligações de áudio da placa](docs/desenhos/placa-de-audio.png)
+
+- **Entrada:** o P10 e o XLR estão em paralelo, no mesmo canal de entrada da Bela. O XLR está ligado como som desbalanceado. A cápsula
+  entra pelo P10, com um cabo P10.
+- **Saída:** um canal de saída da Bela vai para o P10 de saída.
+- Os potenciômetros da placa foram postos para controlar o ganho pela Bela, o que não foi implementado: hoje, só os conectores de áudio estão em uso.
+
+A entrada e a saída são conectores iguais. **Etiquete os dois**: já aconteceu de serem ligados trocados.
 
 ## Circuito da cabaça
 
@@ -93,8 +101,7 @@ Cada potenciômetro tem o cursor no pino analógico, um lado no 5 V e o outro no
 arduino-cli compile --fqbn arduino:avr:leonardo firmware/engome_adubado_pro_micro
 ```
 
-> **Atenção:** este firmware foi reescrito a partir do circuito e do patch. Ele compila, mas ainda não foi testado na placa. O
-> firmware que está na cabaça desde 2025 ainda não foi publicado.
+Este é o firmware que está na cabaça, testado no instrumento.
 
 ## No palco
 
