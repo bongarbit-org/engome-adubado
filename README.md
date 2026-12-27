@@ -135,7 +135,7 @@ valor muda. Ao ligar, o firmware espera 1,5 s e manda o estado de todos os contr
 arduino-cli compile --fqbn arduino:avr:leonardo firmware/engome_adubado_pro_micro
 ```
 
-Compila sem avisos (20/12/2026), mas ainda não foi testado na placa.
+Compila sem avisos (20/12/2026) e é o firmware que está na cabaça, testado no instrumento.
 
 ## Observações
 
