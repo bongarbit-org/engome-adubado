@@ -1,4 +1,8 @@
-# Engome Adubado
+# Engome Adubado (ramo experimental)
+
+> **Ramo experimental.** Esta versão com ESP32-S3 ainda não foi construída nem testada. A versão tocada, com a Bela e Pure Data, está no
+> ramo [`main`](../../tree/main). O efeito do instrumento é uma **modulação em anel**: o patch soma as duas saídas do `complex-mod~`,
+> o modo `Ring` deste firmware. Onde o texto abaixo diz *frequency shifter*, leia a estrutura de que o efeito parte.
 
 Instrumento digital: um microfone capta o som de um tambor (engome) e um
 *frequency shifter* (banda lateral única, via Hilbert) desloca o som para o
