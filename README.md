@@ -1,117 +1,77 @@
 # Engome Adubado
 
-Instrumento digital: um microfone capta o som de um tambor (engome) e um
-*frequency shifter* (banda lateral única, via Hilbert) desloca o som para o
-grave ou para o agudo conforme a inclinação de um pedal de expressão.
+Um engome, tambor da Nação Xambá, com microfone por dentro e um efeito de **modulação em anel** controlado por um pedal e por uma cabaça. Toca sem computador.
 
-- Microcontrolador: ESP32-S3
-- ADC: PCM1808 (módulo)
-- DAC: PCM5102 (módulo)
-- Firmware: [firmware/engome_adubado/engome_adubado.ino](firmware/engome_adubado/engome_adubado.ino)
-  (I²S full duplex, blocos de 32 amostras, 48 kHz, mono)
+![Thúlio Xambá com o Engome Adubado](docs/fotos/thulio-xamba-com-o-engome-adubado.jpg)
+*Thúlio Xambá com o Engome Adubado (07/06/2025)*
 
-O firmware do ESP32-S3 ainda não foi testado em hardware (ver *Observações*). A versão
-tocada em 2025 roda o efeito na Bela, com um Arduino Pro Micro na cabaça: ver
-[Versão com a Bela](#versão-com-a-bela-controlador-da-cabaça).
+## Como funciona
 
-## Diagrama de blocos
+O tambor é tocado com as mãos, como sempre. Uma cápsula capta a pele por dentro, e uma placa Bela processa o som num patch de Pure
+Data. O pedal leva o som para o grave ou para o agudo.
 
 ```
-Microfone -> pré-amp / acoplamento -> PCM1808 --I²S--> ESP32-S3 --I²S--> PCM5102 -> saída
-                                                          ^
-                                          Pedal de expressão (ADC do ESP32)
+cápsula no tambor ──► Bela (Pure Data) ──► P10 (mesa ou caixa) ou amplificador e voice coil
+                        ▲
+                        └── MIDI por USB ── Arduino Pro Micro na cabaça ◄── potenciômetros, botão e pedal
 ```
 
-## Mapa de pinos
+![Diagrama de blocos](docs/desenhos/diagrama-de-blocos.png)
 
-Os GPIOs abaixo são os definidos no topo do firmware. Se mudar um, mude nos dois lugares.
+### O efeito
 
-### ESP32-S3 ↔ PCM1808 (ADC)
+O patch parte de um exemplo de deslocador de frequência (*frequency shifter*) do Pure Data, com `hilbert~` e `complex-mod~`. Como ele
+**soma as duas saídas** do `complex-mod~`, o resultado é uma modulação em anel: cada frequência do tambor aparece deslocada
+para cima e para baixo ao mesmo tempo, e não só para um lado. É esse o som do instrumento.
 
-| ESP32-S3 | PCM1808 (módulo) | Função |
-|---|---|---|
-| GPIO 18 | SCK | MCLK, 256 × fs = 12,288 MHz |
-| GPIO 15 | BCK | Bit clock |
-| GPIO 16 | LRC | Word select (LRCK) |
-| GPIO 17 | OUT | Dados do ADC para o ESP32 (DIN do ESP32) |
-| GND | GND (lado I²S) | Terra |
-| 3V3 | 3.3V | Alimentação digital (VDD) |
-| 5V externo | 5V | Alimentação analógica (VCC) |
-| GND | GND (alimentação) | Terra comum |
+## Como tocar
 
-Pinos de configuração do módulo: **FMT, MD0 e MD1 em GND**
-(modo escravo, detecção automática do clock, I²S de 24 bits).
+| Controle | O que faz |
+|---|---|
+| Pedal | varre a frequência do efeito, do limite grave ao agudo |
+| Potenciômetro de cima (dry/wet) | mistura o som natural com o som com efeito |
+| Potenciômetro de baixo, à esquerda | limite grave, de −100 a 0 Hz |
+| Potenciômetro de baixo, à direita | limite agudo, de 0 a 800 Hz |
+| Botão com LED | liga o efeito ou devolve um engome simples, só microfonado |
 
-Entrada de áudio: ligue o sinal condicionado na entrada **esquerda (L)**, que é
-a que o firmware lê. A outra entrada pode ficar sem uso.
+![Painel da cabaça](docs/desenhos/painel-da-cabaca.png)
 
-### ESP32-S3 ↔ PCM5102 (DAC)
+## Materiais
 
-| ESP32-S3 | PCM5102 (módulo) | Função |
-|---|---|---|
-| GPIO 15 | BCK | Bit clock (o mesmo do ADC) |
-| GPIO 16 | LCK (LRCK) | Word select (o mesmo do ADC) |
-| GPIO 5 | DIN | Dados do ESP32 para o DAC (DOUT do ESP32) |
-| GND | GND | Terra comum |
-| 3V3 ou 5V | VIN | Conforme o módulo (confira a serigrafia) |
+| Item | Observação |
+|---|---|
+| Engome melê-ancó | corpo de macaíba, 63 cm de altura, pele de 35 cm, base de 30 cm |
+| Cápsula de microfone para SM58, genérica | a 1 cm da pele, fora do centro |
+| Haste de madeira, 2 cantoneiras, lacre e EVA de 1 cm | prendem a cápsula sem furar o corpo |
+| Placa Bela | entrada e saída de áudio |
+| Placa de ilha com conector P10 | sobre a Bela, embaixo do bojo |
+| 2 ripas de madeira resistente e cantoneiras | prendem a placa no bojo |
+| Cabaça pequena com tampo de compensado | 19 × 13 × 8 cm |
+| Arduino Pro Micro (ATmega32U4, 5 V, 16 MHz) | dentro da cabaça |
+| 3 potenciômetros lineares de 5 kΩ | |
+| Botão R16-503 com LED e resistor de 220 Ω | |
+| Pedal de expressão Nektar NX-P | [circuito e mecânica](docs/pedal_expressao/README.md) |
+| Amplificador Adafruit MAX9744 e voice coil | opcionais |
 
-Pinos de configuração do módulo PCM5102 (verifique no seu módulo, pois varia
-entre fabricantes; isto vem do conhecimento geral do chip, não do PDF do PCM1808):
+## Montagem
 
-- **SCK em GND** (o chip gera o clock interno, não precisa de MCLK)
-- **FMT em GND** (I²S)
-- **XSMT em nível alto** (sem mute)
+**Cápsula.** A haste de madeira atravessa o bojo por dentro, presa por duas cantoneiras. A cápsula vai presa nela por um lacre,
+sobre o EVA. O cabo sai por baixo, porque o engome não tem pele de resposta. O sinal vai direto para a Bela, sem pré-amplificador.
 
-O MCLK (GPIO 18) vai **só para o PCM1808**.
+![Cápsula dentro do tambor](docs/fotos/capsula-dentro-do-tambor.jpg)
 
-### ESP32-S3 ↔ pedal de expressão
+**Placa.** A primeira estrutura, um quadro de ripas de pinus de 1 × 1 cm, quebrou no transporte. Thúlio Xambá fez outra, com
+duas ripas de madeira reaproveitada mais resistente. Use a segunda.
 
-| ESP32-S3 | Pedal | Função |
-|---|---|---|
-| 3V3 | Ponta do potenciômetro | Referência alta (0 a 3,3 V) |
-| GND | Outra ponta do potenciômetro | Terra |
-| GPIO 4 | Cursor | Leitura do ADC do ESP32 |
+![As duas estruturas](docs/fotos/estruturas-da-placa.jpg)
+*(a) a primeira estrutura; (b) a de Thúlio Xambá*
 
-Meio do curso = 0 Hz de deslocamento. Extremos = ±300 Hz (`SHIFT_MAX_HZ`).
+Os potenciômetros que aparecem na placa foram postos para controlar o ganho pela Bela, o que nunca foi implementado. O layout dessa placa
+ainda não está documentado.
 
-O circuito interno do pedal (pot do pé B12k77, pot de ajuste B50K, resistor de
-560 Ω e chave que inverte T/R) está em
-[docs/pedal_expressao/](docs/pedal_expressao/README.md). Na cabaça, o P10
-estéreo do pedal é ligado assim: T = +5 V, R = entrada analógica do Arduino Pro Micro (5 V), S = GND. Para
-ligar o pedal direto no ESP32-S3, alimente o T com **3V3, não 5 V**.
+## Circuito da cabaça
 
-## Alimentação
-
-| Rail | Origem | Alimenta |
-|---|---|---|
-| 5 V | Fonte externa estável | PCM1808 (VCC, analógico), e o módulo PCM5102 se for de 5 V |
-| 3,3 V | Pino 3V3 do ESP32-S3 | PCM1808 (VDD, digital), pedal |
-| GND | Comum a tudo | Todos os terras ligados juntos |
-
-Cuidados (do datasheet do PCM1808, [pcm1808.pdf](docs/datasheets/pcm1808.pdf)):
-
-- O VCC analógico precisa estar entre 4,5 e 5,5 V. Não alimente com 3,3 V.
-- Uma tensão de VCC instável altera a referência do ADC; use uma fonte limpa.
-- Entrada analógica: máximo de 3 Vp-p (cerca de ±1,5 V), centrada em 2,5 V.
-  O microfone precisa de pré-amplificador com limitação, e a entrada precisa de
-  capacitor de acoplamento em série (o datasheet usa 1 µF).
-- Capacitores de desacoplamento de 0,1 µF e 10 µF perto de VCC, VDD e VREF
-  (módulos prontos costumam já incluir).
-
-## Evite estes GPIOs no ESP32-S3
-
-- GPIO 19 e 20: USB nativo (D− e D+).
-- GPIOs de boot (0, 3, 45, 46) e os da flash/PSRAM, conforme a sua placa.
-
-## Versão com a Bela: controlador da cabaça
-
-O efeito roda na Bela, no patch [puredata/engome_adubado/_main.pd](puredata/engome_adubado/_main.pd).
-Na cabaça, um Arduino Pro Micro lê três potenciômetros, o pedal de expressão e um botão
-com LED, e manda Control Change pela USB, que também alimenta a placa.
-
-- Firmware: [firmware/engome_adubado_pro_micro/engome_adubado_pro_micro.ino](firmware/engome_adubado_pro_micro/engome_adubado_pro_micro.ino)
-- Bibliotecas: MIDIUSB e Bounce2 (Gerenciador de Bibliotecas da Arduino IDE)
-- Placa: Arduino Leonardo ou SparkFun Pro Micro 5 V/16 MHz
+![Circuito da cabaça](docs/desenhos/circuito-da-cabaca.png)
 
 | Pino | Controle | MIDI (canal 1) | No patch |
 |---|---|---|---|
@@ -122,20 +82,46 @@ com LED, e manda Control Change pela USB, que também alimenta a placa.
 | D15 | Botão para GND, com pull-up interno | CC 14 | 127 liga o efeito, 0 passa o som direto |
 | D14 | LED, com resistor de 220 Ω para GND | — | acende com o efeito ligado |
 
-Potenciômetros de 5 kΩ lineares, com o cursor no pino analógico, um lado no 5 V e o
-outro no GND. O pedal está em [docs/pedal_expressao/](docs/pedal_expressao/README.md).
-Cada controle passa por um filtro EMA e uma histerese, e só manda mensagem quando o
-valor muda. Ao ligar, o firmware espera 1,5 s e manda o estado de todos os controles.
+Cada potenciômetro tem o cursor no pino analógico, um lado no 5 V e o outro no GND. A USB leva o MIDI e alimenta a placa.
+
+## Programas
+
+- **Bela:** crie um projeto e envie os arquivos de [`puredata/engome_adubado/`](puredata/engome_adubado/). O principal é o `_main.pd`.
+- **Cabaça:** [`firmware/engome_adubado_pro_micro/`](firmware/engome_adubado_pro_micro/), com as bibliotecas MIDIUSB e Bounce2:
 
 ```
 arduino-cli compile --fqbn arduino:avr:leonardo firmware/engome_adubado_pro_micro
 ```
 
-Compila sem avisos (20/12/2026), mas ainda não foi testado na placa.
+> **Atenção:** este firmware foi reescrito a partir do circuito e do patch. Ele compila, mas ainda não foi testado na placa. O
+> firmware que está na cabaça desde 2025 ainda não foi publicado.
 
-## Observações
+## No palco
 
-- Os pinos 15 a 18 vieram de um vídeo de tutorial feito com uma placa específica.
-  O GPIO 5 (DOUT) e o GPIO 4 (pedal) foram escolhidos por mim. Confira se estão
-  livres na sua placa.
-- Este mapa ainda não foi testado em hardware.
+- Combine o volume antes: o grave é forte e já desligou a caixa de som de um show.
+- Com um looper junto, o instrumento pode sobrecarregar e travar.
+- O ruído depende da energia do local. Num lugar sem aterramento, o cabo de áudio chegou a dar choque: confira o aterramento antes de ligar.
+
+## Versão experimental
+
+O ramo [`dev`](../../tree/dev) guarda uma versão com ESP32-S3, mais barata que a Bela. Ela ainda não foi construída.
+
+## Quem fez
+
+| O quê | Quem |
+|---|---|
+| Ideia e nome | Thúlio Xambá |
+| Controles em volta do tambor | desenho coletivo do Grupo Ori |
+| Funções dos potenciômetros | pensadas em conjunto com o Grupo Ori |
+| Mistura dry/wet, botão que desliga o efeito e base de cabaça | Thúlio Xambá |
+| Estrutura atual da placa | Thúlio Xambá |
+| Efeito, eletrônica e programação | João Tragtenberg |
+
+![O Engome Adubado](docs/fotos/engome-adubado.jpg)
+*O tambor, a cabaça de controle e o pedal (20/06/2025)*
+
+## Licença
+
+Licença própria do Bongarbit, em [LICENSE](LICENSE). O instrumento nasceu dos conhecimentos do Quilombo Urbano da Xambá.
+Quer usar ou se inspirar nele? Fale com a gente. Se ele te trouxer ganho financeiro, contribua com uma parte para o
+Centro de Arte e Cultura Grupo Bongar - Guitinho da Xambá, em Olinda/PE.

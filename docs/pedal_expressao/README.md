@@ -151,14 +151,6 @@ manivela gira só uma parte disso, a leitura no Pro Micro cobre só uma parte de
 5 V, mesmo com o RV1 em zero. O código precisa então calibrar o mínimo e o máximo
 reais.
 
-## Ligar o pedal direto no ESP32-S3
-
-O mesmo pedal funciona no GPIO 4 do ESP32-S3 (ver o [README principal](../../README.md)),
-desde que o T receba **3V3 e não 5 V**: os pinos do ESP32-S3 não toleram 5 V. A
-leitura é proporcional, então a curva é a mesma, só que de 0 a 3,3 V. O firmware
-considera o meio do curso como 0 Hz de deslocamento. Se o RV1 não estiver em zero,
-o mínimo sobe e esse ponto deixa de ficar no meio físico do pedal.
-
 ## Regerar os desenhos
 
 ```
