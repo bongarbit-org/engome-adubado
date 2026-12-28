@@ -36,32 +36,47 @@ para cima e para baixo ao mesmo tempo, e não só para um lado. É esse o som do
 
 ![Painel da cabaça](docs/desenhos/painel-da-cabaca.png)
 
+## Medidas
+
+| Parte | Medida |
+|---|---|
+| Altura do tambor | 63 cm |
+| Diâmetro da pele | 35 cm |
+| Diâmetro da arquilha | 38 cm |
+| Diâmetro da base | 30 cm |
+| Esticadores de afinação | vergalhão de obra de 5/16" (8 mm) |
+| Cabaça de controle | 19 × 13 × 8 cm (altura, largura e profundidade) |
+
 ## Materiais
 
 | Item | Observação |
 |---|---|
-| Engome melê-ancó | corpo de macaíba, 63 cm de altura, pele de 35 cm, base de 30 cm |
-| Cápsula de microfone para SM58, genérica | a 1 cm da pele, fora do centro |
+| Engome melê-ancó | corpo de macaíba, afinado por esticadores de vergalhão |
+| Cápsula de microfone para SM58, genérica | custou menos de R$ 50; fica a 1 cm da pele, fora do centro |
 | Haste de madeira, 2 cantoneiras, lacre e EVA de 1 cm | prendem a cápsula sem furar o corpo |
+| Piezo e esponja de maquiagem | opcionais: para um futuro disparador de samples |
 | Placa Bela | entrada e saída de áudio |
 | Placa de ilha, 2 conectores P10 e 1 XLR | a placa só segura as peças, sobre a Bela |
 | 3 potenciômetros na placa | nas entradas analógicas 0, 1 e 2 da Bela; ainda sem função no patch |
 | 2 plugues P2 (3,5 mm) | soldados por fios aos conectores; o da entrada é estéreo |
 | 2 rabichos de áudio da Bela | P2 fêmea para KK |
 | 2 ripas de madeira resistente e cantoneiras | prendem a placa no bojo |
-| Cabaça pequena com tampo de compensado | 19 × 13 × 8 cm |
+| Cabaça pequena com tampo de compensado | base dos controles |
 | Arduino Pro Micro (ATmega32U4, 5 V, 16 MHz) | dentro da cabaça |
 | 3 potenciômetros lineares de 5 kΩ | na cabaça |
-| Botão R16-503 com LED e resistor de 220 Ω | |
+| Botão R16-503 com LED vermelho e resistor de 220 Ω | |
 | Pedal de expressão Nektar NX-P | [circuito e mecânica](docs/pedal_expressao/README.md) |
 | Amplificador Adafruit MAX9744 e voice coil | opcionais |
 
 ## Montagem
 
 **Cápsula.** A haste de madeira atravessa o bojo por dentro, presa por duas cantoneiras. A cápsula vai presa nela por um lacre,
-sobre o EVA. O cabo sai por baixo, porque o engome não tem pele de resposta. O sinal vai direto para a Bela, sem pré-amplificador.
+sobre o EVA de 1 cm, a 1 cm da pele e fora do centro. O corpo não foi furado, porque na época não sabíamos se podíamos furar. Como o engome,
+diferente do ilu, não tem pele de resposta, o cabo sai pelo vão de baixo e se liga à placa por um conector P10. O sinal vai direto para a Bela, sem pré-amplificador.
 
 ![Cápsula dentro do tambor](docs/fotos/capsula-dentro-do-tambor.jpg)
+
+**Piezo.** Há também um piezo preso à pele com uma esponja de maquiagem, para um futuro disparador de samples. Ele ainda não tem essa função.
 
 **Placa.** A primeira estrutura, um quadro de ripas de pinus de 1 × 1 cm, quebrou no transporte. Thúlio Xambá fez outra, com
 duas ripas de madeira reaproveitada mais resistente. Use a segunda.
